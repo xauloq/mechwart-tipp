@@ -105,6 +105,7 @@ export default function Page() {
 
   const needLogin = useCallback(() => toast('A tippeléshez lépj be a Discord-fiókoddal!', true), [toast]);
   const login = async () => { if (DEMO) return toast('Demó mód: a belépéshez állítsd be a Supabase-t (lásd OLVASSEL).', true); const { error } = await signIn(); if (error) toast('A belépés nem sikerült.', true); };
+  const [avBad, setAvBad] = useState(false);
   const logout = async () => { if (!DEMO) await supabase.auth.signOut(); };
 
   const shown = matches.filter((m) => game === 'all' || m.game === game);
@@ -153,8 +154,9 @@ export default function Page() {
           {admin && <Link href="/admin/" className="btn ghost sm adm-link"><Edit size={16} /><span>Szervezés</span></Link>}
           {user ? (
             <div className="user">
-              <Avatar name={user.name} url={user.avatar} />
+              <Avatar name={user.name} url={user.avatar} onBroken={() => setAvBad(true)} />
               <span className="u-n">{user.name}</span>
+              {avBad && <button type="button" className="btn ghost sm" onClick={login} title="Új Discord-profilképed betöltése">Kép frissítése</button>}
               <button type="button" className="btn ghost sm ic" onClick={logout} aria-label="Kilépés"><Logout size={18} /></button>
             </div>
           ) : (

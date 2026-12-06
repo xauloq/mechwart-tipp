@@ -23,9 +23,17 @@ export function CountUp({ value, ms = 600 }) {
   return <>{v}</>;
 }
 
-export const Avatar = ({ name, url, className = 'av' }) => (
-  <span className={className} aria-hidden="true">{url ? <img src={url} alt="" loading="lazy" /> : (name || '?').trim().charAt(0).toUpperCase()}</span>
-);
+// Profilkép: ha a Discord-kép már nem tölthető be (pl. azóta lecserélte), a név kezdőbetűje jelenik meg.
+export function Avatar({ name, url, className = 'av', onBroken }) {
+  const [bad, setBad] = useState(false);
+  useEffect(() => { setBad(false); }, [url]);
+  const fail = () => { setBad(true); if (onBroken) onBroken(); };
+  return (
+    <span className={className} aria-hidden="true">
+      {url && !bad ? <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={fail} /> : (name || '?').trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}
 
 // Pontcsoportok: egy csoport = egy pontszám, a helyezés folyamatos (1., 2., 3. …), így az azonos
 // pontszámúak ugyanazon a helyen állnak, és nincs kihagyott helyezés. Csoporton belül: több talált tipp, majd név.
