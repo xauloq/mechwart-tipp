@@ -705,3 +705,22 @@ button.sk-c.free { cursor: pointer; } button.sk-c.free:hover, button.sk-c.free:f
   .sk-x { top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .sk-panel, .sk-scrim { animation: none; } .sk-c.bk { transition: none; } }
+
+/* Scrim belépők a főoldalon */
+.scrim-link { color: var(--ink); }
+.scrim-cta { display: flex; align-items: center; gap: 18px; padding: 18px 22px; margin: 0 0 22px; text-decoration: none; color: var(--ink);
+  border-color: rgba(47,111,214,.45); background: linear-gradient(100deg, rgba(47,111,214,.22), rgba(13,57,124,.12) 60%, rgba(10,15,30,.4)); transition: border-color .2s, transform .2s; }
+.scrim-cta:hover { border-color: var(--blue2); transform: translateY(-1px); }
+.scrim-cta-ic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(47,111,214,.25); color: var(--blue2); }
+.scrim-cta-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.scrim-cta-t small { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--blue2); }
+.scrim-cta-t b { font-size: clamp(17px, 1.6vw, 21px); font-weight: 800; letter-spacing: -.01em; }
+.scrim-cta-t span { font-size: 14px; color: var(--soft); line-height: 1.45; }
+.scrim-cta-b { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 699px) {
+  .scrim-cta { flex-wrap: wrap; padding: 16px; gap: 14px; }
+  .scrim-cta-ic { width: 40px; height: 40px; }
+  .scrim-cta-t { flex-basis: calc(100% - 54px); }
+  .scrim-cta-b { width: 100%; justify-content: center; }
+}
+@media (max-width: 400px) { .scrim-link svg { display: none; } .scrim-link { padding-inline: 12px; } }

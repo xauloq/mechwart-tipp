@@ -7,7 +7,7 @@ import MatchCard from '../components/MatchCard';
 import { MatchDay, dayTitle, tipResult } from '../components/MatchRow';
 import Board, { Avatar, CountUp, rankOf } from '../components/Board';
 import Rules from '../components/Rules';
-import { Login, Logout, Edit } from '../components/icons';
+import { Login, Logout, Edit, Users, Chev } from '../components/icons';
 import { useReveal } from '../components/FX';
 import Glass from '../components/Glass';
 import Hero from '../components/Hero';
@@ -151,6 +151,7 @@ export default function Page() {
           <div className="mark" />
           <div className="brand"><small>MECHWART</small><b>Tippverseny</b></div>
           <div className="sp" />
+          <Link href="/scrim/" className="btn ghost sm scrim-link"><Users size={16} /><span>Scrimek</span></Link>
           {admin && <Link href="/admin/" className="btn ghost sm adm-link"><Edit size={16} /><span>Szervezés</span></Link>}
           {user ? (
             <div className="user">
@@ -196,6 +197,16 @@ export default function Page() {
           </div>
           <Prize />
         </section>
+
+        <Link href="/scrim/" className="scrim-cta glass rv">
+          <span className="scrim-cta-ic"><Users size={22} /></span>
+          <span className="scrim-cta-t">
+            <small>ÚJ · CS2 CSAPATOKNAK</small>
+            <b>Scrimeljetek a bajnoki szerveren</b>
+            <span>Hétfőtől csütörtökig, 18:00 és 20:00 – foglaljatok időpontot, a szerver magától betölti a meccset.</span>
+          </span>
+          <span className="btn sm scrim-cta-b">Időpontfoglalás <Chev size={16} /></span>
+        </Link>
 
         <Ticker matches={ticker} />
 
