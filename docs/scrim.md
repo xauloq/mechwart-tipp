@@ -25,16 +25,17 @@ Gyakorlómeccsek foglalása a versenyszerverre. A csapatok a `/scrim/` oldalon f
 Supabase → SQL Editor → New query → a `supabase/frissites_8_scrim.sql` teljes tartalma → Run.
 Ez létrehozza a táblákat és a függvényeket, és betölti a 14 csapat névsorát a nevezési lista alapján. A foglalás alapból **ki van kapcsolva**.
 
-### 2. A DatHost API ellenőrzése
-Az API a DatHost-fiók e-mail-címével és jelszavával azonosít.
+### 2. DatHost API-hozzáférés
+Az API e-mail-címmel és jelszóval azonosít. Ha Google-lel lépsz be a DatHostra, két lehetőség van:
 
-**Gyors próba:**
-1. Nyisd meg böngészőben: <https://dathost.net/api/0.1/game-servers>
-2. A felugró ablakba írd be a DatHost e-mailedet és jelszavadat.
+**A) Külön API-fiók (ajánlott).** A fő fiókod Google-belépése érintetlen marad, és ha kell, a hozzáférés egy kattintással visszavonható.
+1. Privát ablakban regisztrálj egy új DatHost-fiókot e-maillel és jelszóval. Ehhez nem kell új e-mail-cím: Gmailnél a `+` jeles alias is jó, például `sajatnev+mechwartapi@gmail.com`, ugyanabba a postafiókba érkezik.
+2. A fő DatHost-fiókodban a fiókbeállításoknál hívd meg ezt az új fiókot, és fogadd el a meghívót.
+3. A titkoknál: `DATHOST_EMAIL` és `DATHOST_PASSWORD` az új fiók adatai, a `DATHOST_ACCOUNT_EMAIL` pedig a fő fiókod e-mail-címe.
 
-Ha egy JSON-listát látsz a szerverrel, az API működik.
+**B) Jelszó a mostani fiókhoz.** A DatHost belépőoldalán az „Elfelejtett jelszó” linkkel a Gmail-címedre kérhetsz jelszót. Ez a teljes fiókhoz ad hozzáférést, ezért erős, máshol nem használt jelszó legyen. Itt a `DATHOST_ACCOUNT_EMAIL` titok nem kell.
 
-Ha Google-fiókkal lépsz be a DatHostra, és nincs külön jelszavad, a DatHost fiókbeállításainál állíts be egy jelszót.
+**Próba:** nyisd meg a <https://dathost.net/api/0.1/game-servers> címet, és a felugró ablakba írd be a választott fiók e-mailjét és jelszavát. Ha JSON jelenik meg (az A) változatnál ez lehet egy üres lista `[]`), a belépési adatok jók.
 
 ### 3. Az Edge Function telepítése
 1. Supabase → Edge Functions → Deploy a new function → Via Editor. Név: `scrim`.
@@ -46,8 +47,9 @@ Supabase → Edge Functions → Secrets:
 
 | Név | Érték |
 |---|---|
-| `DATHOST_EMAIL` | a DatHost-fiók e-mail-címe |
-| `DATHOST_PASSWORD` | a DatHost-fiók jelszava |
+| `DATHOST_EMAIL` | az API-hoz használt DatHost-fiók e-mail-címe |
+| `DATHOST_PASSWORD` | ennek a fióknak a jelszava |
+| `DATHOST_ACCOUNT_EMAIL` | csak az A) változatnál: a fő DatHost-fiók e-mail-címe |
 | `DATHOST_SERVER_ID` | `6adf6d55c17048353fb70fba` |
 | `SERVER_PASSWORD` | a versenyszerver rendes jelszava (scrim után erre áll vissza) |
 | `SCRIM_CRON_SECRET` | egy hosszú véletlen szöveg (pl. jelszógenerátorból) |

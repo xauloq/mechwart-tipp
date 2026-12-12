@@ -9,7 +9,8 @@
 //        { "op": "end" }                  a futó scrim lezárása, versenyjelszó vissza
 //
 // Titkok (Supabase → Edge Functions → Secrets):
-//   DATHOST_EMAIL, DATHOST_PASSWORD   a DatHost-fiók belépési adatai (az API ezzel azonosít)
+//   DATHOST_EMAIL, DATHOST_PASSWORD   egy DatHost-fiók belépési adatai (az API ezzel azonosít)
+//   DATHOST_ACCOUNT_EMAIL             (nem kötelező) ha a fenti egy külön, meghívott fiók: a fő fiók e-mail-címe
 //   DATHOST_SERVER_ID                 6adf6d55c17048353fb70fba
 //   SERVER_PASSWORD                   a versenyszerver rendes jelszava (scrim után erre áll vissza)
 //   SCRIM_CRON_SECRET                 tetszőleges hosszú véletlen szöveg; ugyanez kerül az időzítőbe
@@ -44,7 +45,8 @@ const patch = (id: string, body: Record<string, unknown>) => db(`scrim_bookings?
 function dh(path: string, init: RequestInit = {}) {
   const auth = btoa(`${Deno.env.get('DATHOST_EMAIL')}:${Deno.env.get('DATHOST_PASSWORD')}`);
   return fetch(`https://dathost.net/api/0.1/game-servers/${Deno.env.get('DATHOST_SERVER_ID')}${path}`, {
-    ...init, headers: { authorization: `Basic ${auth}`, ...(init.headers || {}) },
+    // ha egy külön, meghívott DatHost-fiókkal azonosítunk, ez mondja meg, melyik fiók szerverén dolgozzon
+    ...init, headers: { authorization: `Basic ${auth}`, ...(Deno.env.get('DATHOST_ACCOUNT_EMAIL') ? { 'Account-Email': Deno.env.get('DATHOST_ACCOUNT_EMAIL')! } : {}), ...(init.headers || {}) },
   });
 }
 async function cmd(line: string) {
