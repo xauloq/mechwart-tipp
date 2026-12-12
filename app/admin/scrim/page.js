@@ -25,6 +25,7 @@ export default function ScrimAdmin() {
   const [srv, setSrv] = useState(null);
   const [st, setSt] = useState({ ok: true, txt: '' });
   const [busy, setBusy] = useState(false);
+  const [work, setWork] = useState('');
 
   const reload = useCallback(async () => {
     if (DEMO) {
@@ -49,17 +50,17 @@ export default function ScrimAdmin() {
     return () => sub.subscription.unsubscribe();
   }, [reload]);
 
-  const act = async (fn, txt) => {
-    setBusy(true);
+  const act = async (fn, txt, label = '') => {
+    setBusy(true); setWork(label);
     try { const r = await fn(); if (r && r.ok === false) throw { message: r.error }; setSt({ ok: true, txt }); await reload(); return r; }
     catch (e) { setSt({ ok: false, txt: e.message || 'Hiba történt.' }); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setWork(''); }
   };
   const save = () => act(() => saveSettings({
     enabled: set.enabled, days: set.days, start_min: set.start_min, end_min: set.end_min, slot_min: set.slot_min,
     max_per_week: set.max_per_week, days_ahead: set.days_ahead, min_ready: set.min_ready,
   }), 'Beállítások mentve');
-  const test = async () => { setBusy(true); setSrv(null); const r = await server('test'); setSrv(r); setBusy(false); };
+  const test = async () => { setBusy(true); setWork('test'); setSrv(null); const r = await server('test'); setSrv(r); setBusy(false); setWork(''); };
 
   const upcoming = (data?.bookings || []).filter((b) => b.status !== 'lemondva' || new Date(b.starts_at) > new Date());
   const teamsWithRoster = [...new Set(ros.map((r) => r.team))];
@@ -135,8 +136,8 @@ export default function ScrimAdmin() {
 
             <section className="adm-panel">
               <div className="adm-bar"><h2 style={{ margin: 0 }}>Szerver</h2><div className="sp" />
-                <button type="button" className="btn sm" onClick={test} disabled={busy}>Kapcsolat tesztelése</button>
-                <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm('Lezárod a szerveren futó meccset, és visszaállítod a versenyjelszót?')) act(() => server('end'), 'Lezárva, versenyjelszó visszaállítva'); }}>Futó scrim lezárása</button>
+                <button type="button" className="btn sm" onClick={test} disabled={busy}>{work === 'test' ? 'Kapcsolódás…' : 'Kapcsolat tesztelése'}</button>
+                <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm('Lezárod a szerveren futó meccset, és visszaállítod a versenyjelszót?')) act(() => server('end'), 'Lezárva, versenyjelszó visszaállítva', 'end'); }}>{work === 'end' ? 'Lezárás…' : 'Futó scrim lezárása'}</button>
               </div>
               {srv && (srv.ok ? <div className="sc-srv"><div className="vt-st ok">A DatHost-kapcsolat működik · {srv.name} · {srv.on ? 'fut' : 'leállítva'}{srv.players_online != null ? ` · ${srv.players_online} játékos fent` : ''}</div>{srv.lines?.length > 0 && <pre>{srv.lines.slice(-15).join('\n')}</pre>}</div>
                 : <div className="vt-st bad">{srv.error}</div>)}
@@ -155,7 +156,7 @@ export default function ScrimAdmin() {
                       <td>{b.map ? MAPS[b.map] : 'vetó'}</td>
                       <td><span className={`sc-st ${b.status}`}>{STATUS[b.status]}</span>{b.last_error && <small className="sc-err">{b.last_error}</small>}</td>
                       <td className="sc-ra">
-                        {['megerositett', 'fut'].includes(b.status) && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm('Most azonnal betöltöd ezt a scrimet a szerverre? Ami épp fut, leáll.')) act(() => server('load', { id: b.id }), 'Betöltve a szerverre'); }}>Betöltés most</button>}
+                        {['megerositett', 'fut'].includes(b.status) && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm('Most azonnal betöltöd ezt a scrimet a szerverre? Ami épp fut, leáll.')) act(() => server('load', { id: b.id }), 'Betöltve a szerverre', 'load' + b.id); }}>{work === 'load' + b.id ? 'Betöltés…' : 'Betöltés most'}</button>}
                         {['nyitott', 'megerositett'].includes(b.status) && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm('Lemondod ezt a foglalást?')) act(() => cancel(b.id), 'Lemondva'); }}>Lemondás</button>}
                       </td>
                     </tr>))}
