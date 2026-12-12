@@ -74,7 +74,7 @@ export default function Scrim() {
     const canCancel = ['nyitott', 'megerositett'].includes(b.status) && (mine.includes(b.team1) || mine.includes(b.team2));
     return (
       <div className={`sc-card ${b.status}`}>
-        <div className="sc-ch"><b>{dayLabel(localDay(new Date(b.starts_at))).name} {new Date(b.starts_at).toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', month: 'short', day: 'numeric' })} · {hhmm(b.starts_at)}–{hhmm(b.ends_at)}</b><span className={`sc-st ${b.status}`}>{b.status === 'nyitott' && b.invited && mine.includes(b.team2) && !mine.includes(b.team1) ? 'Válaszotokra vár' : STATUS[b.status]}</span></div>
+        <div className="sc-ch"><b>{dayLabel(localDay(new Date(b.starts_at))).name} {new Date(b.starts_at).toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', month: 'short', day: 'numeric' })} · {hhmm(b.starts_at)}–{hhmm(b.ends_at)}</b><span className={`sc-st ${b.status}`}>{b.status === 'nyitott' && b.invited && mine.includes(b.team2) ? 'Válaszotokra vár' : STATUS[b.status]}</span></div>
         <div className="sc-vs"><span>{b.team1}</span><i>vs</i><span>{b.team2 || 'bárki'}</span></div>
         <div className="sc-meta">{b.map ? MAPS[b.map] + ' · késkör' : 'Pályaválasztás a szerveren (vetó)'}{b.note ? ` · „${b.note}”` : ''}</div>
         {['megerositett', 'fut'].includes(b.status) && p && (
@@ -85,9 +85,9 @@ export default function Scrim() {
         )}
         {b.status === 'megerositett' && <p className="sc-hint">A szerver a kezdés előtt 10 perccel magától betölti a meccset. Csatlakozzatok, majd mindenki írja be a chatbe: <b>.ready</b></p>}
         {b.status === 'nyitott' && !b.invited && mine.includes(b.team1) && <p className="sc-hint">Bármelyik csapat elfogadhatja. Ha a kezdésig senki nem fogadja el, magától törlődik.</p>}
-        {b.status === 'nyitott' && b.invited && mine.includes(b.team1) && <p className="sc-hint">A(z) {b.team2} válaszára vár.</p>}
+        {b.status === 'nyitott' && b.invited && mine.includes(b.team1) && !mine.includes(b.team2) && <p className="sc-hint">A(z) {b.team2} válaszára vár.</p>}
         <div className="sc-acts">
-          {b.status === 'nyitott' && b.invited && mine.includes(b.team2) && !mine.includes(b.team1) && <button type="button" className="btn sm" disabled={busy} onClick={() => run(() => accept(b.id, b.team2), 'Elfogadva! A csatlakozási adatok itt vannak.')}>Elfogadjuk</button>}
+          {b.status === 'nyitott' && b.invited && mine.includes(b.team2) && <button type="button" className="btn sm" disabled={busy} onClick={() => run(() => accept(b.id, b.team2), 'Elfogadva! A csatlakozási adatok itt vannak.')}>Elfogadjuk</button>}
           {canCancel && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm(b.status === 'nyitott' && b.invited && mine.includes(b.team2) ? 'Elutasítod a kihívást?' : 'Biztosan lemondod ezt a scrimet?')) run(() => cancel(b.id), 'Lemondva.'); }}>{b.status === 'nyitott' && b.invited && mine.includes(b.team2) && !mine.includes(b.team1) ? 'Elutasítjuk' : 'Lemondás'}</button>}
         </div>
       </div>
