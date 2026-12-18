@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase, DEMO, signIn, isAdmin } from '../../../lib/supabase';
 import { Avatar } from '../../../components/Board';
 import { Login, Logout, Trash } from '../../../components/icons';
+import ServerPanel from '../../../components/ServerPanel';
 
 function userFrom(session) {
   const u = session?.user; if (!u) return null;
@@ -32,9 +33,18 @@ export default function BajnoksagAdmin() {
   const [busy, setBusy] = useState(false);
 
   const reload = useCallback(async () => {
-    if (DEMO) { setMatches([{ id: 'cs-r3-306', game: 'cs2', team1: 'Musor drop', team2: 'ÜssFuss!', winner: 1, kickoff: new Date().toISOString() }]); return; }
+    if (DEMO) {
+      const h = (x) => new Date(Date.now() + x * 3600000).toISOString();
+      setMatches([
+        { id: 'cs-r3-301', game: 'cs2', format: 'Bo1', team1: 'drift', team2: 'Tel-Aviv ESL', winner: null, kickoff: h(-0.6) },
+        { id: 'cs-r3-303', game: 'cs2', format: 'Bo1', team1: 'NSG', team2: 'Perui pánsíposok', winner: null, kickoff: h(2.5) },
+        { id: 'cs-r3-305', game: 'cs2', format: 'Bo1', team1: 'CCNA Certified Fraggers', team2: 'MC Isti Fan Club', winner: null, kickoff: h(50) },
+        { id: 'cs-r3-306', game: 'cs2', format: 'Bo1', team1: 'Musor drop', team2: 'ÜssFuss!', winner: 1, score1: 13, score2: 3, kickoff: h(-23) },
+      ]);
+      return;
+    }
     const [m, t, c, s] = await Promise.all([
-      supabase.from('matches').select('id,game,round,team1,team2,kickoff,winner,score1,score2').order('kickoff', { ascending: false }),
+      supabase.from('matches').select('id,game,round,format,team1,team2,kickoff,winner,score1,score2').order('kickoff', { ascending: false }),
       supabase.from('team_members').select('game,team,discord'),
       supabase.from('captains').select('game,team,discord'),
       supabase.from('match_stats').select('match_id'),
@@ -105,17 +115,19 @@ export default function BajnoksagAdmin() {
         {checked && ok && (
           <>
             <div className="adm-head">
-              <div><span className="kick">SZERVEZŐI FELÜLET</span><h1>Kapitányok és statisztika</h1></div>
+              <div><span className="kick">SZERVEZŐI FELÜLET</span><h1>Szerver, kapitányok, statisztika</h1></div>
               <div className="sp" />
               <Link href="/egyeztetes/" className="btn ghost sm">Egyeztetés</Link>
               <Link href="/bajnoksag/" className="btn ghost sm">Bajnokság oldal</Link>
             </div>
             {st.txt && <div className={`vt-st ${st.ok ? 'ok' : 'bad'}`} style={{ marginBottom: 16 }} role="status">{st.txt}</div>}
 
+            <ServerPanel matches={matches} onChanged={reload} />
+
             <div className="sc-2">
               <section className="adm-panel">
                 <h2>Statisztika feltöltése</h2>
-                <p className="sc-mini">A meccs után a MatchZy CSV-je (match_data_map0_&lt;id&gt;.csv). A meccset a fájl alapján magától kiválasztja; ha egy meccshez már van statisztika, lecseréli.</p>
+                <p className="sc-mini">Ha a szerver-automatika be van kapcsolva, ez magától megtörténik. Kézzel: a MatchZy CSV-je (match_data_map0_&lt;id&gt;.csv). A meccset a fájl alapján magától kiválasztja; ha egy meccshez már van statisztika, lecseréli.</p>
                 <div className="sc-fields">
                   <label className="sc-f"><span>CSV-fájl</span><input type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} /></label>
                   <label className="sc-f"><span>Meccs</span>

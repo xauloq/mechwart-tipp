@@ -64,6 +64,14 @@ export default function Page() {
     setReady(true);
   }, [toast]);
 
+  // a szerver jelezte, hogy egy meccs véget ért: pár másodperc múlva frissül az eredmény és a ranglista
+  useEffect(() => {
+    if (DEMO) return;
+    const on = () => setTimeout(refreshPublic, 2500);
+    window.addEventListener('mw-eredmeny', on);
+    return () => window.removeEventListener('mw-eredmeny', on);
+  }, [refreshPublic]);
+
   const refreshMine = useCallback(async () => {
     if (DEMO || !supabase) return;
     const d = await loadMine();

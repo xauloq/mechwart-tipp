@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import TeamBadge from './TeamBadge';
 import { Check, Lock, ChevL, Chev, ArrowDown } from './icons';
 import { Dist, fmtTime, gameName, seriesOptions } from './MatchCard';
+import { useLive, mapName } from '../lib/elo';
 
 const TZ = 'Europe/Budapest';
 const dayKey = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: TZ });
@@ -35,6 +36,7 @@ export default function Hero({ matches, tips, stats, user, now, ready, onPick, o
   const next = open.find((m) => new Date(m.kickoff).getTime() > now) || null;
   const anchor = next || open[open.length - 1] || null;                 // ha épp minden megy, az utolsó élő meccs
   const list = anchor ? open.filter((m) => dayKey(m.kickoff) === dayKey(anchor.kickoff)) : [];
+  const liveAll = useLive();
   const [sel, setSel] = useState(null);                                 // kézzel lapozott meccs; null = a legközelebbit követi
   const cur = list.find((m) => m.id === sel) || anchor;
   const idx = cur ? list.findIndex((m) => m.id === cur.id) : -1;
@@ -85,6 +87,7 @@ export default function Hero({ matches, tips, stats, user, now, ready, onPick, o
   }
 
   const m = cur, tip = tips[m.id], stat = stats[m.id], pick = tip?.pick;
+  const lv = liveAll.get(m.id), playing = lv?.status === 'elo';
   const ko = new Date(m.kickoff).getTime(), locked = ko <= now;
   const opts = seriesOptions(m.format, pick);
   const long = Math.max(m.team1.length, m.team2.length) > 15;      // hosszú névnél mindkét csapat kisebb betűt kap, hogy egyformák maradjanak
@@ -116,12 +119,12 @@ export default function Hero({ matches, tips, stats, user, now, ready, onPick, o
 
         <div className="hero-vs">
           <div className={`hero-team t1${long ? ' long' : ''}`}><TeamBadge name={m.team1} side={1} size="lg" /><h2>{m.team1}</h2></div>
-          <span className="hero-x" aria-hidden="true">vs</span>
+          {playing ? <span className="hero-x lv" aria-label={`Állás: ${lv.score1}:${lv.score2}`}>{lv.score1}<i>:</i>{lv.score2}</span> : <span className="hero-x" aria-hidden="true">vs</span>}
           <div className={`hero-team t2${long ? ' long' : ''}`}><TeamBadge name={m.team2} side={2} size="lg" /><h2>{m.team2}</h2></div>
         </div>
 
         {locked ? (
-          <div className="hero-live"><b><i className="dot" /> Élő</b><span><Lock size={14} /> A tippelés lezárult{pick ? ` · tipped: ${pick === 1 ? m.team1 : m.team2}${tip.series ? ` (${tip.series})` : ''}` : ''}</span></div>
+          <div className="hero-live"><b><i className="dot" /> {playing ? `Élő${lv.map ? ` · ${mapName(lv.map)}` : ''}` : lv ? 'Szerver kész' : 'Élő'}</b><span><Lock size={14} /> A tippelés lezárult{pick ? ` · tipped: ${pick === 1 ? m.team1 : m.team2}${tip.series ? ` (${tip.series})` : ''}` : ''}</span></div>
         ) : (
           <>
             <div className="hero-cap">A tippelés zárásáig</div>

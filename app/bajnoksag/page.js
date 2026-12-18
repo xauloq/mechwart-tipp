@@ -2,42 +2,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { DEMO } from '../../lib/supabase';
-import { loadAll, swiss, lolGroups, boards, roundOf } from '../../lib/bajnoksag';
+import { loadAll, swiss, lolGroups, boards, swissBracket, swissExits, playoffOf } from '../../lib/bajnoksag';
+import { SwissBracket, PlayoffBracket } from '../../components/Agrajz';
 import TeamBadge from '../../components/TeamBadge';
-import { ChevL, Trophy, Chart, Cal } from '../../components/icons';
+import { Trophy, Chart } from '../../components/icons';
 
 const TZ = 'Europe/Budapest';
 const when = (d) => new Date(d).toLocaleString('hu-HU', { timeZone: TZ, month: 'short', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' });
 const f2 = (n) => (Number.isFinite(n) ? n.toFixed(2) : '–');
 const f0 = (n) => (Number.isFinite(n) ? Math.round(n) : '–');
 const done = (m) => m.winner === 1 || m.winner === 2;
-const TABS = [['cs2', 'CS2 · Svájci'], ['lol', 'LoL · Csoportok'], ['stat', 'Statisztika']];
+const TABS = [['cs2', 'CS2 · Ágrajz'], ['lol', 'LoL · Csoportok'], ['stat', 'Statisztika']];
 const rc = (r) => (r >= 1.15 ? 'hi' : r >= 0.95 ? '' : 'lo');
-
-function MatchCard({ m, has, onOpen }) {
-  const d = done(m);
-  const live = !d && new Date(m.kickoff) < Date.now() && Date.now() - new Date(m.kickoff) < 3 * 3600000;
-  const row = (side) => {
-    const t = side === 1 ? m.team1 : m.team2, s = side === 1 ? m.score1 : m.score2;
-    const st = !d ? '' : m.winner === side ? 'w' : 'l';
-    return (
-      <div className={`bk-t ${st}`}>
-        <TeamBadge name={t} side={side} size="sm" />
-        <span className="bk-n">{t}</span>
-        {d && <b className="bk-s">{s ?? ''}</b>}
-      </div>
-    );
-  };
-  const Tag = has ? 'button' : 'div';
-  return (
-    <Tag type={has ? 'button' : undefined} className={`bk-m${has ? ' click' : ''}${live ? ' live' : ''}`} onClick={has ? () => onOpen(m.id) : undefined}>
-      {row(1)}{row(2)}
-      <div className="bk-f">
-        {d ? <span>{has ? 'Statisztika →' : 'Lejátszva'}</span> : live ? <span className="lv">Élő / folyamatban</span> : <span><Cal size={12} /> {when(m.kickoff)}</span>}
-      </div>
-    </Tag>
-  );
-}
 
 function Board({ id, matches, per, onClose }) {
   const m = matches.find((x) => x.id === id);
@@ -105,12 +81,24 @@ export default function Bajnoksag() {
         else setData(await loadAll());
       } catch (e) { setErr(e.message || 'Nem sikerült betölteni.'); }
     })();
+    const fresh = () => { if (!DEMO) setTimeout(() => loadAll().then(setData).catch(() => {}), 2500); };
+    window.addEventListener('mw-eredmeny', fresh);
     const read = () => { const h = window.location.hash.slice(1); if (TABS.some(([k]) => k === h)) setTab(h); };
-    read(); window.addEventListener('hashchange', read); return () => window.removeEventListener('hashchange', read);
+    read(); window.addEventListener('hashchange', read);
+    return () => { window.removeEventListener('hashchange', read); window.removeEventListener('mw-eredmeny', fresh); };
   }, []);
 
   const sw = useMemo(() => (data ? swiss(data.matches) : null), [data]);
   const lol = useMemo(() => (data ? lolGroups(data.matches) : []), [data]);
+  const br = useMemo(() => (data ? swissBracket(data.matches) : null), [data]);
+  const exits = useMemo(() => (br && sw ? swissExits(br, sw.table) : null), [br, sw]);
+  const poCs = useMemo(() => (data && exits ? playoffOf(data.matches, 'cs2', exits.top) : null), [data, exits]);
+  const lolSeeds = useMemo(() => {
+    const A = lol.find((g) => /^A/.test(g.name)), B = lol.find((g) => /^B/.test(g.name));
+    const final = !!A && !!B && [...A.matches, ...B.matches].every((m) => m.winner === 1 || m.winner === 2);
+    return { seeds: [A?.table[0]?.team, B?.table[0]?.team, A?.table[1]?.team, B?.table[1]?.team], final };
+  }, [lol]);
+  const poLol = useMemo(() => (data ? playoffOf(data.matches, 'lol', lolSeeds.seeds) : null), [data, lolSeeds]);
   const bd = useMemo(() => (data ? boards(data.matches, data.stats) : { per: new Map(), players: [] }), [data]);
   const teams = useMemo(() => [...new Set(bd.players.map((p) => p.team))].sort((a, b) => a.localeCompare(b, 'hu')), [bd]);
   const players = useMemo(() => bd.players.filter((p) => p.maps >= minMaps && (!team || p.team === team))
@@ -159,22 +147,13 @@ export default function Bajnoksag() {
 
         {data && tab === 'cs2' && (
           <>
-            <h2 className="bj-h"><Trophy size={20} />Svájci ágrajz</h2>
-            <div className="bk-scroll">
-              <div className="bk">
-                {sw.rounds.map((r) => (
-                  <div key={r.n} className="bk-col">
-                    <div className="bk-ch">{r.n}. kör</div>
-                    {r.pools.map((p) => (
-                      <div key={p.rec} className={`bk-pool w${Math.min(p.w, 3)} l${Math.min(p.l, 3)}`}>
-                        <div className="bk-ph"><b>{p.rec}</b><span>{p.matches.length} meccs</span></div>
-                        {p.matches.map((m) => <MatchCard key={m.id} m={m} has={bd.per.has(m.id)} onOpen={setOpen} />)}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
+            <h2 className="bj-h"><Trophy size={20} />Svájci szakasz <small>4 kör, mind Bo1 · a tabella első 4 helye jut a playoffba</small></h2>
+            <SwissBracket br={br} exits={exits} table={sw.table} per={bd.per} onOpen={setOpen} />
+            <p className="bk-note">Minden kör után az azonos mérlegű csapatok játszanak egymással; ha egy csoportban páratlan a létszám, egy csapat átsorolva a szomszédos mérlegű ellen kap ellenfelet. A lejátszott meccsekre kattintva megnyílik a statisztika.</p>
+
+            <h2 className="bj-h"><Trophy size={20} />Playoff <small>elődöntők Bo3 · döntő Bo5 a LAN-döntőn · 3. helyért Bo3</small></h2>
+            <PlayoffBracket po={poCs} seeds={exits.top} labels={['Svájci 1. hely', 'Svájci 2. hely', 'Svájci 3. hely', 'Svájci 4. hely']} final={br.finished}
+              per={bd.per} onOpen={setOpen} note={br.finished ? null : 'A párosítás a 4. kör után végleges. Addig a jelenlegi tabella szerinti első négy látszik, halványabban.'} />
 
             <h2 className="bj-h"><Chart size={20} />Tabella</h2>
             <div className="tbl-x glass bj-card">
@@ -199,6 +178,7 @@ export default function Bajnoksag() {
         )}
 
         {data && tab === 'lol' && (
+          <>
           <div className="bj-lol">
             {lol.length === 0 && <div className="eg-empty">Még nincs LoL-csoportmeccs.</div>}
             {lol.map((g) => (
@@ -226,6 +206,14 @@ export default function Bajnoksag() {
               </section>
             ))}
           </div>
+          {lol.length > 0 && (
+              <div className="bj-lolpo">
+                <h2 className="bj-h"><Trophy size={20} />Playoff <small>csoportonként az első kettő · keresztbe párosítva · elődöntők Bo3, döntő Bo5</small></h2>
+                <PlayoffBracket po={poLol} seeds={lolSeeds.seeds} labels={['A csoport 1.', 'B csoport 1.', 'A csoport 2.', 'B csoport 2.']} final={lolSeeds.final}
+                  per={bd.per} onOpen={setOpen} note={lolSeeds.final ? null : 'A párosítás a csoportkör után végleges. Addig a jelenlegi csoportállás szerinti csapatok látszanak, halványabban.'} />
+              </div>
+            )}
+          </>
         )}
 
         {data && tab === 'stat' && (

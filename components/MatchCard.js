@@ -2,6 +2,7 @@
 import { Check, Lock, Clock } from './icons';
 import { useInView } from './FX';
 import TeamBadge from './TeamBadge';
+import { useLive, liveText } from '../lib/elo';
 
 const TZ = 'Europe/Budapest';
 export const fmtTime = (iso) => new Date(iso).toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
@@ -47,11 +48,14 @@ export function Dist({ m, stat }) {
 
 export default function MatchCard({ m, tip, stat, user, now, onPick, onNeedLogin, i = 0 }) {
   const [ref, vis] = useInView();
+  const lvAll = useLive();
   const ko = new Date(m.kickoff).getTime();
   const decided = m.winner === 1 || m.winner === 2;
   const locked = decided || ko <= now;
   const pick = tip?.pick;
   const opts = seriesOptions(m.format, pick);
+  const lv = !decided ? lvAll.get(m.id) : null;
+  const playing = lv?.status === 'elo';
 
   const click = (side) => () => {
     if (locked) return;
@@ -69,6 +73,7 @@ export default function MatchCard({ m, tip, stat, user, now, onPick, onNeedLogin
         <TeamBadge name={name} side={side} size="sm" />
         <span className="nm">{name}</span>
         {decided && <span className="sc">{side === 1 ? m.score1 : m.score2}</span>}
+        {playing && <span className="sc lv">{side === 1 ? lv.score1 : lv.score2}</span>}
         <span className="ck"><Check size={15} /></span>
       </button>
     );
@@ -84,7 +89,7 @@ export default function MatchCard({ m, tip, stat, user, now, onPick, onNeedLogin
         <span className="when">
           <b>{decided ? fmtDay(m.kickoff) : fmtTime(m.kickoff)}</b>
           {decided ? <span className="st">Vége</span>
-            : locked ? <span className="st live"><i className="dot" /> Élő · lezárva</span>
+            : locked ? <span className="st live"><i className="dot" /> {playing ? `Élő · ${liveText(lv, m)}` : lv ? 'Szerver kész' : 'Élő · lezárva'}</span>
             : ko - now < 36 * 3600000 ? <span className="st soon"><Clock size={12} /> Zárás: {left(ko - now)}</span>
             : <span className="st">Kezdésig nyitva</span>}
         </span>
