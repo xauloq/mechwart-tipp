@@ -67,19 +67,19 @@ function SMatch({ m, has, onOpen, live }) {
     const st = d ? (m.winner === side ? 'w' : 'l') : '';
     const sc = d ? (side === 1 ? m.score1 : m.score2) : playing ? (side === 1 ? lv.score1 : lv.score2) : null;
     return (
-      <div className={`sm-t ${st}`}>
+      <div className={`agm-t ${st}`}>
         <TeamBadge name={t} side={side} size="sm" />
-        <span className="sm-n">{t}</span>
-        {sc != null && <b className={`sm-s${playing ? ' lv' : ''}`}>{sc}</b>}
+        <span className="agm-n">{t}</span>
+        {sc != null && <b className={`agm-s${playing ? ' lv' : ''}`}>{sc}</b>}
       </div>
     );
   };
   const Tag = has ? 'button' : 'div';
   return (
-    <Tag type={has ? 'button' : undefined} className={`sm${has ? ' click' : ''}${playing || lv ? ' live' : ''}`} onClick={has ? () => onOpen(m.id) : undefined}
+    <Tag type={has ? 'button' : undefined} className={`agm${has ? ' click' : ''}${playing || lv ? ' live' : ''}`} onClick={has ? () => onOpen(m.id) : undefined}
       title={has ? 'Statisztika megnyitása' : undefined}>
       {row(1)}{row(2)}
-      {!d && <div className="sm-f">{playing ? <span className="lv"><i className="dot" /> Élő{lv.map ? ` · ${mapName(lv.map)}` : ''}</span> : lv ? <span className="lv">Szerver kész</span> : short(m.kickoff)}</div>}
+      {!d && <div className="agm-f">{playing ? <span className="lv"><i className="dot" /> Élő{lv.map ? ` · ${mapName(lv.map)}` : ''}</span> : lv ? <span className="lv">Szerver kész</span> : short(m.kickoff)}</div>}
     </Tag>
   );
 }
