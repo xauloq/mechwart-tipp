@@ -88,7 +88,6 @@ export default function Aszf() {
   return (
     <main className="wrap legal">
       <header className="lg-head in">
-        <Link href="/" className="back">← Vissza a tippekhez</Link>
         <div className="kick">MECHWART TIPPVERSENY</div>
         <h1>Részvételi szabályzat<br /><span>és adatkezelés</span></h1>
         <p>Hatályos: {HATALY}</p>

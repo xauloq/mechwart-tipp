@@ -40,12 +40,6 @@ export default function Page() {
   const [toasts, setToasts] = useState([]);
   const [ready, setReady] = useState(false);
   const [admin, setAdmin] = useState(false);
-  const [egy, setEgy] = useState(null);           // { n: meccsek száma, unread } – csak kapitányoknak és szervezőknek
-  const loadEgy = useCallback(async () => {
-    const { data, error } = await supabase.rpc('egy_my_matches');
-    if (error || !data) { setEgy(null); return; }
-    setEgy({ n: data.length, unread: data.reduce((s, m) => s + (m.unread || 0), 0) });
-  }, []);
 
   const toast = useCallback((text, err = false) => {
     const id = Math.random();
@@ -86,10 +80,10 @@ export default function Page() {
       return;
     }
     refreshPublic();
-    supabase.auth.getSession().then(({ data }) => { const u = userFrom(data.session); setUser(u); if (u) { refreshMine(); isAdmin().then(setAdmin); loadEgy(); } });
+    supabase.auth.getSession().then(({ data }) => { const u = userFrom(data.session); setUser(u); if (u) { refreshMine(); isAdmin().then(setAdmin); } });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       const u = userFrom(session); setUser(u);
-      if (u) { refreshMine(); isAdmin().then(setAdmin); loadEgy(); } else { setTips({}); setAdmin(false); setEgy(null); }
+      if (u) { refreshMine(); isAdmin().then(setAdmin); } else { setTips({}); setAdmin(false); }
     });
     const iv = setInterval(refreshPublic, 60000);
     const vis = () => document.visibilityState === 'visible' && refreshPublic();

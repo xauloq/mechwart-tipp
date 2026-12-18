@@ -148,11 +148,10 @@ export default function Egyeztetes() {
   };
 
   // ---------- nézetek ----------
-  const header = null;
 
-  if (!checked) return <>{header}<main className="wrap eg" /></>;
+  if (!checked) return <main className="wrap eg" />;
   if (!user) return (
-    <>{header}
+    <>
       <main className="wrap eg">
         <section className="eg-gate glass">
           <Chat size={30} />
@@ -293,7 +292,6 @@ export default function Egyeztetes() {
 
   return (
     <>
-      {header}
       <main className={`wrap eg${cur ? ' has-cur' : ''}`}>
         {DEMO && <div className="eg-demo">Demó mód – kitalált adatok.</div>}
         <div className="eg-grid">

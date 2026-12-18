@@ -707,7 +707,6 @@ button.sk-c.free { cursor: pointer; } button.sk-c.free:hover, button.sk-c.free:f
 @media (prefers-reduced-motion: reduce) { .sk-panel, .sk-scrim { animation: none; } .sk-c.bk { transition: none; } }
 
 /* Scrim belépők a főoldalon */
-.scrim-link { color: var(--ink); }
 .scrim-cta { display: flex; align-items: center; gap: 18px; padding: 18px 22px; margin: 0 0 22px; text-decoration: none; color: var(--ink);
   border-color: rgba(47,111,214,.45); background: linear-gradient(100deg, rgba(47,111,214,.22), rgba(13,57,124,.12) 60%, rgba(10,15,30,.4)); transition: border-color .2s, transform .2s; }
 .scrim-cta:hover { border-color: var(--blue2); transform: translateY(-1px); }
@@ -869,30 +868,6 @@ button.sk-c.free { cursor: pointer; } button.sk-c.free:hover, button.sk-c.free:f
 .frm i.w { background: rgba(43,196,111,.18); color: #58d995; } .frm i.l { background: rgba(236,30,36,.16); color: #ff8a8d; } .frm i.p { background: rgba(255,255,255,.06); color: var(--muted); }
 .bk-note { font-size: 13px; color: var(--muted); margin: 6px 4px 30px; line-height: 1.5; }
 
-.bk-scroll { overflow-x: auto; margin: 0 calc(-1 * var(--gut)) 30px; padding: 0 var(--gut) 8px; scroll-snap-type: x proximity; }
-.bk { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, 1fr); gap: 16px; align-items: start; min-width: min-content; }
-.bk-col { display: flex; flex-direction: column; gap: 14px; scroll-snap-align: start; }
-.bk-ch { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 0 6px; }
-.bk-pool { border-radius: 20px; padding: 10px; background: rgba(255,255,255,.03); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
-.bk-pool.w2.l0, .bk-pool.w3 { border-color: rgba(43,196,111,.35); background: rgba(43,196,111,.05); }
-.bk-pool.l2.w0, .bk-pool.l3 { border-color: rgba(236,30,36,.3); background: rgba(236,30,36,.04); }
-.bk-ph { display: flex; align-items: baseline; justify-content: space-between; padding: 2px 6px 4px; }
-.bk-ph b { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
-.bk-ph span { font-size: 12px; color: var(--muted); }
-.bk-m { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 14px; background: rgba(10,15,30,.6); border: 1px solid var(--line); text-align: left; color: inherit; width: 100%; }
-.bk-m.click { cursor: pointer; transition: border-color .15s, transform .15s; }
-.bk-m.click:hover { border-color: rgba(121,168,255,.5); transform: translateY(-1px); }
-.bk-m.live { border-color: rgba(236,30,36,.55); }
-.bk-t { display: flex; align-items: center; gap: 10px; padding: 3px 4px; border-radius: 10px; }
-.bk-t .badge.sm { width: 28px; height: 28px; font-size: 10.5px; }
-.bk-n { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bk-s { font-size: 16px; font-variant-numeric: tabular-nums; }
-.bk-t.w .bk-n { color: #fff; font-weight: 800; } .bk-t.w .bk-s { color: #4ade80; }
-.bk-t.l { opacity: .55; }
-.bk-f { display: flex; padding: 4px 4px 0; font-size: 12px; color: var(--muted); }
-.bk-f span { display: inline-flex; align-items: center; gap: 5px; }
-.bk-f .lv { color: #ff8a8d; font-weight: 700; }
-.bk-m.click .bk-f span { color: #a9c6ff; }
 
 .bk-ov { position: fixed; inset: 0; z-index: 80; background: rgba(2,4,10,.72); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; }
 .bk-dlg { width: min(980px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px 0 8px; background: rgba(10,15,30,.96); }
@@ -932,12 +907,7 @@ button.sk-c.free { cursor: pointer; } button.sk-c.free:hover, button.sk-c.free:f
 .bj-filt label { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 699px) {
   .bj-kpi { width: 100%; } .bj-kpi div { flex: 1; min-width: 0; padding: 12px; } .bj-kpi b { font-size: 24px; }
-  .bk { grid-auto-columns: minmax(250px, 82vw); }
 }
-.egy-link { position: relative; }
-.egy-un { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
-@media (max-width: 699px) { .top .scrim-link span { display: none; } .top .scrim-link { padding-inline: 11px; } }
-
 /* ---------- Közös navigáció (Apple-stílus: lebegő kapszula, csúszó kiemelés, alsó fülsor telefonon) ---------- */
 :root { --ease-ios: cubic-bezier(.32, .72, 0, 1); --nv-h: 60px; --tab-h: 64px; }
 .nv { position: sticky; top: 12px; z-index: 40; width: calc(100% - 2 * var(--gut)); max-width: calc(var(--max) - 2 * var(--gut)); margin: 12px auto 0; border-radius: 999px;
@@ -1189,3 +1159,34 @@ button.sk-c.free { cursor: pointer; } button.sk-c.free:hover, button.sk-c.free:f
 }
 .srvp .sp-num { display: flex; align-items: center; gap: 10px; max-width: none; }
 .srvp .sp-num span { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+/* ===================== Átnézés: javítások ===================== */
+/* a főoldali fülek ne ragadjanak: a felső navigáció már ragad, kettő egymáson zavaros */
+.tabs { position: relative; top: auto; }
+/* telefonon a tájékoztató az alsó fülsor fölött jelenjen meg */
+@media (max-width: 899px) {
+  body:has(.nv-tabs) .note { bottom: calc(var(--tab-h, 64px) + env(safe-area-inset-bottom, 0px) + 10px); }
+}
+/* Bajnokság: toplisták 3 oszlopban (6 kártya → 2 teli sor), telefonon 2 oszlop, top 3 */
+@media (min-width: 1000px) { .bj-lead { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .bj-lead { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bj-lc { padding: 12px 12px; }
+  .bj-lc h3 { flex-direction: column; gap: 0; font-size: 15px; }
+  .bj-lc li:nth-child(n+4) { display: none; }
+  .bj-lc li { gap: 8px; padding: 5px 0; }
+  .bj-lc .pl small { display: none; }
+  /* fülek: három egyforma szegmens, ne kelljen oldalra görgetni */
+  .bj-tabs { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .bj-tabs button { padding: 10px 4px; font-size: 13.5px; }
+  /* scrim: a szabálycímkék törjenek sorba, ne vágódjanak le */
+  .sk-rules { flex-wrap: wrap; overflow: visible; margin-left: 0; margin-right: 0; padding: 0; }
+}
+@media (max-width: 700px) {
+  .bjt th, .bjt td { padding-left: 6px; padding-right: 6px; }
+  .bjt td { font-size: 14px; }
+  .bjt th:first-child, .bjt td:first-child { padding-left: 12px; }
+  .bjt th:last-child, .bjt td:last-child { padding-right: 12px; }
+  .bjt .tm { gap: 8px; }
+  .bjt .tm .badge.sm { width: 26px; height: 26px; font-size: 10px; }
+}
