@@ -383,6 +383,8 @@ export default function Admin() {
               <button type="button" className="btn ghost sm" onClick={() => { load(); toast('Frissítve.'); }} aria-label="Frissítés"><Refresh size={16} /></button>
               <Link href="/admin/veto/" className="btn ghost sm">Pályaválasztás</Link>
               <Link href="/admin/scrim/" className="btn ghost sm">Scrimek</Link>
+              <Link href="/admin/bajnoksag/" className="btn ghost sm">Kapitányok és statisztika</Link>
+              <Link href="/egyeztetes/" className="btn ghost sm">Egyeztetés</Link>
               <button type="button" className="btn sm" onClick={() => setForm('new')}><Plus size={18} /> Új meccs</button>
             </div>
 

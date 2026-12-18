@@ -20,3 +20,8 @@ export const Refresh = (p) => <S {...p}><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4
 export const ChevL = (p) => <S {...p}><path d="M15 6l-6 6 6 6" /></S>;
 export const ChevDown = (p) => <S {...p}><path d="M6 9l6 6 6-6" /></S>;
 export const ArrowDown = (p) => <S {...p}><path d="M12 5v14M6 13l6 6 6-6" /></S>;
+export const Chat = (p) => <S {...p}><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z" /></S>;
+export const Send = (p) => <S {...p}><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" /></S>;
+export const Bell = (p) => <S {...p}><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></S>;
+export const Cal = (p) => <S {...p}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></S>;
+export const Chart = (p) => <S {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></S>;

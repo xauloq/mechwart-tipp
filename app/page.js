@@ -7,7 +7,7 @@ import MatchCard from '../components/MatchCard';
 import { MatchDay, dayTitle, tipResult } from '../components/MatchRow';
 import Board, { Avatar, CountUp, rankOf } from '../components/Board';
 import Rules from '../components/Rules';
-import { Login, Logout, Edit, Users, Chev } from '../components/icons';
+import { Login, Logout, Edit, Users, Chev, Chat, Trophy } from '../components/icons';
 import { useReveal } from '../components/FX';
 import Glass from '../components/Glass';
 import Hero from '../components/Hero';
@@ -40,6 +40,12 @@ export default function Page() {
   const [toasts, setToasts] = useState([]);
   const [ready, setReady] = useState(false);
   const [admin, setAdmin] = useState(false);
+  const [egy, setEgy] = useState(null);           // { n: meccsek száma, unread } – csak kapitányoknak és szervezőknek
+  const loadEgy = useCallback(async () => {
+    const { data, error } = await supabase.rpc('egy_my_matches');
+    if (error || !data) { setEgy(null); return; }
+    setEgy({ n: data.length, unread: data.reduce((s, m) => s + (m.unread || 0), 0) });
+  }, []);
 
   const toast = useCallback((text, err = false) => {
     const id = Math.random();
@@ -72,10 +78,10 @@ export default function Page() {
       return;
     }
     refreshPublic();
-    supabase.auth.getSession().then(({ data }) => { const u = userFrom(data.session); setUser(u); if (u) { refreshMine(); isAdmin().then(setAdmin); } });
+    supabase.auth.getSession().then(({ data }) => { const u = userFrom(data.session); setUser(u); if (u) { refreshMine(); isAdmin().then(setAdmin); loadEgy(); } });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       const u = userFrom(session); setUser(u);
-      if (u) { refreshMine(); isAdmin().then(setAdmin); } else { setTips({}); setAdmin(false); }
+      if (u) { refreshMine(); isAdmin().then(setAdmin); loadEgy(); } else { setTips({}); setAdmin(false); setEgy(null); }
     });
     const iv = setInterval(refreshPublic, 60000);
     const vis = () => document.visibilityState === 'visible' && refreshPublic();
@@ -151,7 +157,9 @@ export default function Page() {
           <div className="mark" />
           <div className="brand"><small>MECHWART</small><b>Tippverseny</b></div>
           <div className="sp" />
+          <Link href="/bajnoksag/" className="btn ghost sm scrim-link bj-link"><Trophy size={16} /><span>Bajnokság</span></Link>
           <Link href="/scrim/" className="btn ghost sm scrim-link"><Users size={16} /><span>Scrimek</span></Link>
+          {egy && egy.n > 0 && <Link href="/egyeztetes/" className="btn ghost sm scrim-link egy-link" aria-label={`Egyeztetés${egy.unread ? `, ${egy.unread} olvasatlan` : ''}`}><Chat size={16} /><span>Egyeztetés</span>{egy.unread > 0 && <i className="egy-un">{egy.unread}</i>}</Link>}
           {admin && <Link href="/admin/" className="btn ghost sm adm-link"><Edit size={16} /><span>Szervezés</span></Link>}
           {user ? (
             <div className="user">
@@ -259,7 +267,7 @@ export default function Page() {
           <a className="flogo" href="https://unideb.hu/" target="_blank" rel="noreferrer" title="Debreceni Egyetem"><img src={asset('/logok/de.png')} alt="Debreceni Egyetem" /></a>
           <a className="flogo" href="https://www.dszcmechwart.hu/" target="_blank" rel="noreferrer" title="Debreceni SZC Mechwart András Gépipari és Informatikai Technikum"><img src={asset('/logok/gepipari.png')} alt="Debreceni SZC Mechwart András Gépipari és Informatikai Technikum" /></a>
           <span className="sp" />
-          <span>Mechwart Esport Bajnokság · <a href="https://www.twitch.tv/mechwartesport" target="_blank" rel="noreferrer">twitch.tv/mechwartesport</a> · <a href="https://discord.gg/FYTkSyappx" target="_blank" rel="noreferrer">Discord</a> · <Link href="/scrim/">Scrimek</Link> · <Link href="/aszf/">ÁSZF és adatkezelés</Link></span>
+          <span>Mechwart Esport Bajnokság · <a href="https://www.twitch.tv/mechwartesport" target="_blank" rel="noreferrer">twitch.tv/mechwartesport</a> · <a href="https://discord.gg/FYTkSyappx" target="_blank" rel="noreferrer">Discord</a> · <Link href="/bajnoksag/">Bajnokság</Link> · <Link href="/scrim/">Scrimek</Link> · <Link href="/aszf/">ÁSZF és adatkezelés</Link></span>
         </footer>
       </main>
 
