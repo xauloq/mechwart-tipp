@@ -2,6 +2,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 import Notices from '../components/Notices';
 import Pwa from '../components/Pwa';
+import Nav from '../components/Nav';
 
 export const metadata = {
   title: 'Mechwart Tippverseny',
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
     <html lang="hu">
       <body>
         <div className="bg" aria-hidden="true" />
+        <Nav />
         {children}
         <Notices />
         <Pwa />

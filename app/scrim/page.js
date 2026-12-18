@@ -165,23 +165,6 @@ export default function Scrim() {
 
   return (
     <>
-      <header className="top">
-        <div className="row">
-          <Link href="/" className="home-link" aria-label="Vissza a főoldalra">
-            <div className="mark" />
-            <div className="brand"><small>MECHWART</small><b>Scrimek</b></div>
-          </Link>
-          <div className="sp" />
-          <Link href="/" className="btn ghost sm back-home"><ChevL size={16} /><span>Főoldal</span></Link>
-          {user && !DEMO && (
-            <div className="user">
-              <Avatar name={user.name} url={user.avatar} />
-              <span className="u-n">{user.name}</span>
-              <button type="button" className="btn ghost" onClick={() => supabase.auth.signOut()} aria-label="Kilépés"><Logout size={18} /></button>
-            </div>
-          )}
-        </div>
-      </header>
 
       <main className="wrap sk">
         <section className="sk-hero">

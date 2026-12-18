@@ -148,24 +148,7 @@ export default function Egyeztetes() {
   };
 
   // ---------- nézetek ----------
-  const header = (
-    <header className="top">
-      <div className="row">
-        <Link href="/" className="home-link" aria-label="Vissza a főoldalra">
-          <div className="mark" />
-          <div className="brand"><small>MECHWART</small><b>Egyeztetés</b></div>
-        </Link>
-        <div className="sp" />
-        <Link href="/" className="btn ghost sm back-home"><ChevL size={16} /><span>Főoldal</span></Link>
-        {user && !DEMO && (
-          <div className="user">
-            <Avatar name={user.name} url={user.avatar} />
-            <button type="button" className="btn ghost" onClick={() => supabase.auth.signOut()} aria-label="Kilépés"><Logout size={18} /></button>
-          </div>
-        )}
-      </div>
-    </header>
-  );
+  const header = null;
 
   if (!checked) return <>{header}<main className="wrap eg" /></>;
   if (!user) return (

@@ -133,16 +133,6 @@ export default function Bajnoksag() {
 
   return (
     <>
-      <header className="top">
-        <div className="row">
-          <Link href="/" className="home-link" aria-label="Vissza a főoldalra">
-            <div className="mark" />
-            <div className="brand"><small>MECHWART</small><b>Bajnokság</b></div>
-          </Link>
-          <div className="sp" />
-          <Link href="/" className="btn ghost sm back-home"><ChevL size={16} /><span>Főoldal</span></Link>
-        </div>
-      </header>
 
       <main className="wrap bj">
         <section className="bj-hero">

@@ -152,27 +152,6 @@ export default function Page() {
   let n = 0;
   return (
     <>
-      <Glass as="header" refract className={`top float${stuck ? ' stuck' : ''}`}>
-        <div className="row">
-          <div className="mark" />
-          <div className="brand"><small>MECHWART</small><b>Tippverseny</b></div>
-          <div className="sp" />
-          <Link href="/bajnoksag/" className="btn ghost sm scrim-link bj-link"><Trophy size={16} /><span>Bajnokság</span></Link>
-          <Link href="/scrim/" className="btn ghost sm scrim-link"><Users size={16} /><span>Scrimek</span></Link>
-          {egy && egy.n > 0 && <Link href="/egyeztetes/" className="btn ghost sm scrim-link egy-link" aria-label={`Egyeztetés${egy.unread ? `, ${egy.unread} olvasatlan` : ''}`}><Chat size={16} /><span>Egyeztetés</span>{egy.unread > 0 && <i className="egy-un">{egy.unread}</i>}</Link>}
-          {admin && <Link href="/admin/" className="btn ghost sm adm-link"><Edit size={16} /><span>Szervezés</span></Link>}
-          {user ? (
-            <div className="user">
-              <Avatar name={user.name} url={user.avatar} onBroken={() => setAvBad(true)} />
-              <span className="u-n">{user.name}</span>
-              {avBad && <button type="button" className="btn ghost sm" onClick={login} title="Új Discord-profilképed betöltése">Kép frissítése</button>}
-              <button type="button" className="btn ghost sm ic" onClick={logout} aria-label="Kilépés"><Logout size={18} /></button>
-            </div>
-          ) : (
-            <button type="button" className="btn sm" onClick={login}><Login size={17} /><span>Belépés<span className="hide-s"> Discorddal</span></span></button>
-          )}
-        </div>
-      </Glass>
 
       <Hero matches={matches} tips={tips} stats={stats} user={user} now={now} ready={ready} onPick={onPick} onNeedLogin={needLogin} />
 
