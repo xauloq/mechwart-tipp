@@ -97,7 +97,7 @@ function Row({ m, tip, stat, user, now, onPick, onNeedLogin, common, result }) {
   else status = stat?.total ? <span className="st">{stat.total} tippelő</span> : null;
 
   return (
-    <li className={`mrow${locked && !decided ? ' locked' : ''}${result ? ' res' : ''}`}>
+    <li className={`mrow${locked && !decided ? ' locked' : ''}${result ? ' mres' : ''}`}>
       <div className="mt">
         <b>{fmtTime(m.kickoff)}</b>
         {own && <small>{own}</small>}

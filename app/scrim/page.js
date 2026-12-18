@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { supabase, DEMO, signIn } from '../../lib/supabase';
 import {
   MAPS, SERVER, DAYS, hhmm, fmtMin, budapest, dayLabel, localDay, weekDays, slotTimes, until, teamHue, initials,
@@ -166,9 +167,12 @@ export default function Scrim() {
     <>
       <header className="top">
         <div className="row">
-          <div className="mark" />
-          <div className="brand"><small>MECHWART</small><b>Scrimek</b></div>
+          <Link href="/" className="home-link" aria-label="Vissza a főoldalra">
+            <div className="mark" />
+            <div className="brand"><small>MECHWART</small><b>Scrimek</b></div>
+          </Link>
           <div className="sp" />
+          <Link href="/" className="btn ghost sm back-home"><ChevL size={16} /><span>Főoldal</span></Link>
           {user && !DEMO && (
             <div className="user">
               <Avatar name={user.name} url={user.avatar} />
