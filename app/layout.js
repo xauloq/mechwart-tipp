@@ -3,6 +3,7 @@ import './globals.css';
 import Notices from '../components/Notices';
 import Pwa from '../components/Pwa';
 import Nav from '../components/Nav';
+import Xmas from '../components/Xmas';
 
 export const metadata = {
   title: 'Mechwart Tippverseny',
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
         {children}
         <Notices />
         <Pwa />
+        <Xmas />
       </body>
     </html>
   );

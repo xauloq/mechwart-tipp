@@ -20,21 +20,20 @@ const STATUS = { nyitott: 'Válaszra vár', elfogadva: 'Elfogadva · jóváhagy�
 
 // ---------- demó ----------
 function demoData() {
-  const d = (h, days = 3) => { const t = new Date(); t.setDate(t.getDate() + days); t.setHours(h, h % 1 ? 30 : 0, 0, 0); return t.toISOString(); };
   const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
   const list = [
-    { id: 'cs-r3-302', game: 'cs2', round: 'Svájci 3. kör', team1: 'knb miracles', team2: 'Rumogló FC', kickoff: d(19), side: 1, unread: 2, last_at: ago(4), last_body: 'Időpont-javaslat', pending: 'nyitott' },
-    { id: 'cs-r3-304', game: 'cs2', round: 'Svájci 3. kör', team1: 'Spray & Pray (S&P)', team2: 'ANF', kickoff: d(18, 6), side: null, unread: 0, last_at: ago(300), last_body: 'Szuper, köszi!', pending: null },
-    { id: 'cs-r3-307', game: 'cs2', round: 'Svájci 3. kör', team1: 'PatyiShock', team2: 'One Tooth Team', kickoff: d(19, 5), side: null, unread: 0, last_at: null, last_body: null, pending: null },
+    { id: 'cs-r4-401', game: 'cs2', round: 'Svájci 4. kör', team1: 'drift', team2: 'Rumogló FC', kickoff: '2027-01-17T17:30:00Z', side: 1, unread: 2, last_at: ago(4), last_body: 'Időpont-javaslat', pending: 'nyitott' },
+    { id: 'cs-r3-304', game: 'cs2', round: 'Svájci 3. kör', team1: 'Spray & Pray (S&P)', team2: 'ANF', kickoff: '2026-12-22T17:00:00Z', side: null, unread: 0, last_at: ago(4000), last_body: 'Rendben, akkor kedden!', pending: null },
+    { id: 'cs-r3-307', game: 'cs2', round: 'Svájci 3. kör', team1: 'PatyiShock', team2: 'One Tooth Team', kickoff: '2026-12-21T17:00:00Z', side: null, unread: 0, last_at: null, last_body: null, pending: null },
   ];
   const msgs = {
-    'cs-r3-302': [
-      { id: 'a', side: 2, kind: 'text', body: 'Szia! Nekünk péntek este csak 19:15 jó, két emberünk később nem ér rá.', created_at: ago(95), author_name: 'Texaskolbász', is_me: false, is_admin: false },
-      { id: 'b', side: 1, kind: 'text', body: 'Nálunk 19:15-kor két ember hiányzik. Hétfő vagy kedd este?', created_at: ago(60), author_name: 'desired', is_me: true, is_admin: false },
-      { id: 'c', side: 1, kind: 'proposal', body: 'Ezek közül bármelyik jó nekünk.', slots: [d(19.5, 5), d(20.25 + 0, 6)], status: 'nyitott', created_at: ago(5), author_name: 'desired', is_me: true, is_admin: false },
-      { id: 'd', side: null, kind: 'text', body: 'Kedden 18:00-kor az S&P – ANF megy, utána szabad a szerver.', created_at: ago(4), author_name: 'delta', is_me: false, is_admin: true },
+    'cs-r4-401': [
+      { id: 'a', side: 2, kind: 'text', body: 'Szia! Vasárnap 18:30 nekünk szoros, egy emberünk csak később ér haza.', created_at: ago(95), author_name: 'Rumogló kapitány', is_me: false, is_admin: false },
+      { id: 'b', side: 1, kind: 'text', body: 'Semmi gond, akkor küldök pár másik időpontot.', created_at: ago(60), author_name: 'drift kapitány', is_me: true, is_admin: false },
+      { id: 'c', side: 1, kind: 'proposal', body: 'Ezek közül bármelyik jó nekünk.', slots: ['2027-01-14T18:30:00Z', '2027-01-15T19:30:00Z'], status: 'nyitott', created_at: ago(5), author_name: 'drift kapitány', is_me: true, is_admin: false },
+      { id: 'd', side: null, kind: 'text', body: 'Csütörtökön és pénteken este szabad a szerver, bármelyik mehet.', created_at: ago(4), author_name: 'delta', is_me: false, is_admin: true },
     ],
-    'cs-r3-304': [{ id: 'e', side: 1, kind: 'text', body: 'Szuper, köszi!', created_at: ago(300), author_name: 'Najdzsi', is_me: false, is_admin: false }],
+    'cs-r3-304': [{ id: 'e', side: 1, kind: 'text', body: 'Rendben, akkor kedden!', created_at: ago(4000), author_name: 'S&P kapitány', is_me: false, is_admin: false }],
   };
   return { list, msgs };
 }
@@ -71,7 +70,7 @@ export default function Egyeztetes() {
 
   // belépés
   useEffect(() => {
-    if (DEMO) { setUser({ name: 'desired' }); setAdmin(true); setChecked(true); loadList(); return; }
+    if (DEMO) { setUser({ name: 'drift kapitány' }); setAdmin(true); setChecked(true); loadList(); return; }
     const apply = async (session) => {
       const u = userFrom(session); setUser(u); setChecked(true);
       if (u) { const { data } = await supabase.rpc('is_admin'); setAdmin(data === true); loadList(); }
@@ -104,7 +103,7 @@ export default function Egyeztetes() {
 
   useEffect(() => { if (!user || DEMO) return; const iv = setInterval(loadList, 30000); return () => clearInterval(iv); }, [user, loadList]);
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
-  useEffect(() => { if (!DEMO) pushState().then(setPush).catch(() => setPush('unsupported')); }, [user]);
+  useEffect(() => { if (DEMO) { setPush('off'); return; } pushState().then(setPush).catch(() => setPush('unsupported')); }, [user]);
 
   const open = (id) => { window.location.hash = encodeURIComponent(id); };
   const back = () => { history.replaceState(null, '', window.location.pathname); setCur(null); };
@@ -126,7 +125,8 @@ export default function Egyeztetes() {
   const newProp = () => setProp({ rows: [{ day: '', time: '18:00', err: null }], note: '' });
   const setRow = (i, patch) => setProp((p) => ({ ...p, rows: p.rows.map((r, j) => (j === i ? { ...r, ...patch, err: undefined } : r)) }));
   useEffect(() => {
-    if (!prop || DEMO) return;
+    if (!prop) return;
+    if (DEMO) { if (prop.rows.some((r) => r.day && r.err === undefined)) setProp((p) => ({ ...p, rows: p.rows.map((r) => (r.day && r.err === undefined ? { ...r, err: null } : r)) })); return; }
     const t = setTimeout(async () => {
       const rows = await Promise.all(prop.rows.map(async (r) => {
         if (!r.day || r.err !== undefined) return r;

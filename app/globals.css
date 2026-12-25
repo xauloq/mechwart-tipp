@@ -1240,3 +1240,29 @@ button.sk-c.free { cursor: pointer; } button.sk-c.free:hover, button.sk-c.free:f
 .bhm-ex li i { font-style: normal; font-variant-numeric: tabular-nums; color: #fff; font-weight: 700; flex: none; }
 .bhm-sum { border-top: 1px solid var(--line); padding-top: 6px; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .bhm-sum b { color: #4ade80; font-size: 16px; }
+
+/* ---------- karácsonyi díszítés (dec. 1. – jan. 6., components/Xmas.js) ---------- */
+.xm-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 35; pointer-events: none; }
+.xm-lights { position: fixed; top: 0; left: 0; right: 0; height: 26px; z-index: 41; pointer-events: none; overflow: hidden;
+  background: radial-gradient(ellipse 24px 11px at 23px 0, transparent 9.5px, rgba(220,230,255,.32) 10.5px, transparent 11.5px) 0 0 / 46px 14px repeat-x; }
+.xm-lights i { position: absolute; top: 9px; width: 7px; height: 11px; margin-left: -3.5px; border-radius: 50% 50% 45% 45%; background: var(--c);
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--c) 70%, transparent); animation: xm-blink 2.4s ease-in-out infinite; }
+.xm-lights i::before { content: ''; position: absolute; top: -3px; left: 1.5px; width: 4px; height: 3px; border-radius: 1px; background: #5b6478; }
+@keyframes xm-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; box-shadow: none; } }
+.xmas .nv-brand { position: relative; }
+.xmas .nv-brand::before { content: ''; position: absolute; left: -13px; top: -17px; width: 32px; height: 27px; transform: rotate(-14deg); pointer-events: none; z-index: 2;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 44'%3E%3Cpath d='M7 33 C9 16 20 5 33 6 C42 7 47 14 46 23 C42 18 36 17 32 21 C29 25 37 30 39 33 Z' fill='%23e3262d'/%3E%3Cpath d='M20 12 C26 8 31 8 35 9' stroke='%23ff6b70' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Crect x='3' y='31' width='40' height='10' rx='5' fill='%23f4f5f7'/%3E%3Ccircle cx='46' cy='25' r='5.5' fill='%23f4f5f7'/%3E%3C/svg%3E"); }
+.xm-pill { position: fixed; left: 16px; bottom: 16px; z-index: 44; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 999px;
+  background: rgba(10,15,30,.72); border: 1px solid rgba(255,255,255,.12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: 13px; font-weight: 700; }
+.xm-hi { background: linear-gradient(90deg, #ff6b6b, #ffd36b, #6be3a0); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
+.xm-pill button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font: inherit; font-size: 12px; color: var(--soft);
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); cursor: pointer; }
+.xm-pill button:hover { color: #fff; background: rgba(255,255,255,.1); }
+.xm-pill button[aria-pressed='false'] { color: var(--muted); }
+@media (max-width: 899px) {
+  .xm-pill { left: auto; right: 10px; bottom: calc(var(--tab-h, 64px) + env(safe-area-inset-bottom, 0px) + 10px); padding: 4px; font-size: 12px; }
+  .xm-hi { display: none; }
+  .xm-lights { height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .xm-lights i { animation: none; } }
