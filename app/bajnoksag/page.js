@@ -65,6 +65,9 @@ const COLS = [
   ['entry_wins', 'Nyitó', (p) => `${p.entry_wins}/${p.entry_count}`], ['clutch', 'Clutch', (p) => p.clutch], ['multi', '3k+', (p) => p.multi],
 ];
 
+// névelő: „az” magánhangzóval kezdődő név előtt
+const nevelo = (t) => (/^[aáeéiíoóöőuúüű]/i.test(t || '') ? 'az' : 'a');
+
 export default function Bajnoksag() {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(null);
@@ -91,6 +94,18 @@ export default function Bajnoksag() {
   const sw = useMemo(() => (data ? swiss(data.matches) : null), [data]);
   const lol = useMemo(() => (data ? lolGroups(data.matches) : []), [data]);
   const br = useMemo(() => (data ? swissBracket(data.matches) : null), [data]);
+  // élő példa a Buchholz-magyarázathoz a mostani tabelláról
+  const bhEx = useMemo(() => {
+    if (!sw) return null;
+    const wins = new Map(sw.table.map((t) => [t.team, t.w]));
+    const ok = sw.table.filter((t) => !t.dq);
+    const t = ok.find((x) => x.form.filter((f) => f.res && f.m).length >= 2);
+    if (!t) return null;
+    const opps = t.form.filter((f) => f.res && f.m).map((f) => { const o = f.m.team1 === t.team ? f.m.team2 : f.m.team1; return { o, w: wins.get(o) || 0 }; });
+    let tie = null;
+    for (let i = 0; i + 1 < ok.length; i++) { const a = ok[i], b = ok[i + 1]; if (a.w === b.w && a.l === b.l && a.bh !== b.bh) { tie = { a, b }; break; } }
+    return { t, opps, tie };
+  }, [sw]);
   const exits = useMemo(() => (br && sw ? swissExits(br, sw.table) : null), [br, sw]);
   const poCs = useMemo(() => (data && exits ? playoffOf(data.matches, 'cs2', exits.top) : null), [data, exits]);
   const lolSeeds = useMemo(() => {
@@ -158,7 +173,14 @@ export default function Bajnoksag() {
             <h2 className="bj-h"><Chart size={20} />Tabella</h2>
             <div className="tbl-x glass bj-card">
               <table className="bjt tab">
-                <thead><tr><th>#</th><th className="l">Csapat</th><th>Mérleg</th><th title="Az ellenfelek győzelmeinek összege">Buchholz</th><th title="Megnyert és elvesztett körök különbsége">Körkül.</th><th className="l">Forma</th></tr></thead>
+                <thead><tr><th>#</th><th className="l">Csapat</th><th>Mérleg</th><th><span className="bhx" tabIndex={0} aria-describedby="bhx-tip">Buchholz<i className="sb-q" aria-hidden="true">?</i>
+                  <span className="bhx-tip" role="tooltip" id="bhx-tip">
+                    <b>Mi az a Buchholz?</b>
+                    <span>Az ellenfeleid győzelmeinek összege. Azonos mérlegnél az áll előrébb, akinek erősebb ellenfelei voltak.</span>
+                    <b>Példa</b>
+                    <span>Ha a három eddigi ellenfeled 3, 2 és 1 győzelemnél tart, a Buchholzod <span style={{ whiteSpace: 'nowrap' }}>3 + 2 + 1 = 6</span>.</span>
+                    <span className="bhx-n">Menet közben is változhat, mert az ellenfeleid tovább játszanak. Részletesen a tabella alatt.</span>
+                  </span></span></th><th title="Megnyert és elvesztett körök különbsége">Körkül.</th><th className="l">Forma</th></tr></thead>
                 <tbody>
                   {sw.table.map((t, i) => (
                     <tr key={t.team} className={t.dq ? 'dq' : undefined}>
@@ -174,6 +196,35 @@ export default function Bajnoksag() {
               </table>
             </div>
             <p className="bk-note">Sorrend: győzelmek, vereségek, majd Buchholz és körkülönbség. GY = győzelem, V = vereség, · = még nem játszották. Az erőnyerő kör győzelemnek számít. A kizárt csapat eredményei megmaradnak az ellenfelei mérlegében, de nem juthat tovább.</p>
+
+            <h2 className="bj-h" id="buchholz"><Chart size={20} />Így áll össze a sorrend</h2>
+            <div className="bhm">
+              <section className="glass bhm-c">
+                <h3>1. Mérleg</h3>
+                <p>Minden körben az azonos mérlegű csapatok játszanak egymással, és két csapat nem kerül össze még egyszer. Elöl az áll, akinek több győzelme van.</p>
+                <p className="bhm-s">Négy kör után a 3 vagy 4 győzelmes csapatok jutnak a playoffba.</p>
+              </section>
+              <section className="glass bhm-c">
+                <h3>2. Buchholz</h3>
+                <p>Ha két csapat mérlege azonos, a Buchholz dönt: <b>az eddigi ellenfelek győzelmeinek összege.</b> Azt méri, mennyire volt nehéz az út. Aki erősebb csapatokkal játszott, az előrébb áll, akár nyert ellenük, akár kikapott.</p>
+                {bhEx && (
+                  <div className="bhm-ex">
+                    <small>Példa a mostani tabelláról</small>
+                    <div className="bhm-row"><b>{bhEx.t.team}</b> ellenfelei:</div>
+                    <ul>{bhEx.opps.map((x, k) => <li key={k}><span>{x.o}</span><i>{x.w} gy.</i></li>)}</ul>
+                    <div className="bhm-sum">Buchholz: {bhEx.opps.map((x) => x.w).join(' + ')} = <b>{bhEx.opps.reduce((a, x) => a + x.w, 0)}</b></div>
+                  </div>
+                )}
+                {bhEx?.tie && <p className="bhm-s">Ezért áll most {nevelo(bhEx.tie.a.team)} {bhEx.tie.a.team} ({bhEx.tie.a.bh}) {nevelo(bhEx.tie.b.team)} {bhEx.tie.b.team} ({bhEx.tie.b.bh}) előtt, pedig mindkettő {bhEx.tie.a.w}–{bhEx.tie.a.l}.</p>}
+                <p className="bhm-s">Menet közben változhat, mert az ellenfelek tovább játszanak, és minden győzelmük feljebb viszi a Buchholzodat.</p>
+              </section>
+              <section className="glass bhm-c">
+                <h3>3. Körkülönbség</h3>
+                <p>Ha a Buchholz is egyenlő, a megnyert és elvesztett körök különbsége dönt. Egy 13–3-as győzelem tehát többet ér, mint egy 13–11-es.</p>
+                <h3>Erőnyerő</h3>
+                <p>Páratlan csapatszámnál a tabella utolsó helyén álló csapat erőnyerő: meccs nélkül kap egy győzelmet. A saját Buchholzába ez a kör nem számít, mert nincs ellenfél, és körkülönbséget sem hoz.</p>
+              </section>
+            </div>
           </>
         )}
 

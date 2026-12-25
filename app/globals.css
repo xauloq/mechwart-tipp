@@ -1209,3 +1209,34 @@ button.sk-c.free { cursor: pointer; } button.sk-c.free:hover, button.sk-c.free:f
 .sb-tip p { margin: 2px 0 8px; } .sb-tip p:last-child { margin-bottom: 0; }
 .sb-tip .sb-tip-n { color: var(--muted); font-size: 11.5px; }
 .sb-pool.bye:hover .sb-tip, .sb-pool.bye:focus .sb-tip, .sb-pool.bye:focus-within .sb-tip { opacity: 1; visibility: visible; transform: none; }
+
+/* Buchholz magyarázó buborék a tabella fejlécében */
+.bhx { position: relative; display: inline-flex; align-items: center; cursor: help; outline: none; border-radius: 6px; }
+.bhx .sb-q { margin: 0 0 0 5px; }
+.bhx:focus-visible { box-shadow: 0 0 0 2px rgba(236,30,36,.55); }
+.bhx-tip { position: absolute; top: calc(100% + 10px); right: -40px; z-index: 30; width: 280px; padding: 12px 14px; border-radius: 12px; display: grid; gap: 2px;
+  background: #0d1428; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 14px 34px rgba(0,0,0,.55);
+  font-size: 12.5px; font-weight: 500; line-height: 1.45; letter-spacing: normal; text-transform: none; text-align: left; white-space: normal; color: var(--soft);
+  opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; }
+.bhx-tip::before { content: ''; position: absolute; right: 48px; bottom: 100%; border: 7px solid transparent; border-bottom-color: #0d1428; }
+.bhx-tip b { color: #fff; font-weight: 800; margin-top: 6px; } .bhx-tip b:first-child { margin-top: 0; }
+.bhx-tip .bhx-n { color: var(--muted); font-size: 11.5px; margin-top: 6px; }
+.bhx:hover .bhx-tip, .bhx:focus .bhx-tip, .bhx:focus-within .bhx-tip { opacity: 1; visibility: visible; transform: none; }
+
+/* „Így áll össze a sorrend” magyarázó rész */
+.bhm { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; margin-bottom: 30px; }
+.bhm-c { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bhm-c h3 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; margin-top: 4px; }
+.bhm-c h3:not(:first-child) { margin-top: 10px; }
+.bhm-c p { font-size: 14.5px; line-height: 1.55; color: var(--soft); }
+.bhm-c p b { color: #fff; }
+.bhm-s { font-size: 13px !important; color: var(--muted) !important; }
+.bhm-ex { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.03); }
+.bhm-ex small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.bhm-row { font-size: 14px; color: var(--soft); } .bhm-row b { color: #fff; }
+.bhm-ex ul { list-style: none; margin: 6px 0; display: grid; gap: 3px; }
+.bhm-ex li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--soft); }
+.bhm-ex li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bhm-ex li i { font-style: normal; font-variant-numeric: tabular-nums; color: #fff; font-weight: 700; flex: none; }
+.bhm-sum { border-top: 1px solid var(--line); padding-top: 6px; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.bhm-sum b { color: #4ade80; font-size: 16px; }

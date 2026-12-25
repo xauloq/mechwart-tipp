@@ -119,7 +119,7 @@ export function SwissBracket({ br, exits, table, per, onOpen }) {
                         <b>Mi az az erőnyerő?</b>
                         <p>Ebben a körben páratlan a csapatok száma, így egy csapatnak nem jut ellenfél. Ő az erőnyerő: meccs nélkül kap egy győzelmet.</p>
                         <b>Miért ők?</b>
-                        <p>A szabály szerint a tabella utolsó helyén álló csapat kapja, a mérleg, majd a Buchholz alapján. A {p.teams[0]} a kör előtt {recLabel(p.recs[0])} mérleggel állt az utolsó helyen.</p>
+                        <p>A szabály szerint a tabella utolsó helyén álló csapat kapja, a mérleg, majd a Buchholz alapján. {/^[aáeéiíoóöőuúüű]/i.test(p.teams[0] || '') ? 'Az' : 'A'} {p.teams[0]} a kör előtt {recLabel(p.recs[0])} mérleggel állt az utolsó helyen.</p>
                         <p className="sb-tip-n">A győzelem a mérlegbe beszámít, körkülönbséget nem hoz.</p>
                       </div>
                     )}
