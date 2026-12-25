@@ -110,10 +110,19 @@ export function SwissBracket({ br, exits, table, per, onOpen }) {
               <div className="sb-ch"><b>{c.n}. kör</b><span>Bo1{c.ghost ? ' · sorsolás később' : c.complete ? ' · lejátszva' : ''}</span></div>
               <div className="sb-pools">
                 {c.pools.map((p) => (
-                  <section key={p.key} data-node={`s${c.n}:${p.key}`} className={`sb-pool${p.ghost ? ' ghost' : ''}${p.bye ? ' bye down' : p.mixed ? ' mixed' : p.w > p.l ? ' up' : p.w < p.l ? ' down' : ''}`}>
-                    <header><b>{p.bye ? 'Erőnyerő' : recLabel(p.key)}</b><span>{p.bye ? `${recLabel(p.recs[0])} · ellenfél nélkül` : p.mixed ? 'átsorolt' : p.ghost ? (p.teams.length ? `${p.teams.length} csapat` : '') : `${p.matches.length} meccs`}</span></header>
+                  <section key={p.key} data-node={`s${c.n}:${p.key}`} tabIndex={p.bye ? 0 : undefined} aria-describedby={p.bye ? `bye-tip-${c.n}` : undefined} className={`sb-pool${p.ghost ? ' ghost' : ''}${p.bye ? ' bye down' : p.mixed ? ' mixed' : p.w > p.l ? ' up' : p.w < p.l ? ' down' : ''}`}>
+                    <header><b>{p.bye ? <>Erőnyerő <i className="sb-q" aria-hidden="true">?</i></> : recLabel(p.key)}</b><span>{p.bye ? `${recLabel(p.recs[0])} mérleggel` : p.mixed ? 'átsorolt' : p.ghost ? (p.teams.length ? `${p.teams.length} csapat` : '') : `${p.matches.length} meccs`}</span></header>
                     {p.matches.map((m) => <SMatch key={m.id} m={m} has={per.has(m.id)} onOpen={onOpen} live={live} />)}
                     {p.bye && <ul className="sb-wait">{p.teams.map((t) => <li key={t}><TeamBadge name={t} side={1} size="sm" />{t}</li>)}</ul>}
+                    {p.bye && (
+                      <div className="sb-tip" role="tooltip" id={`bye-tip-${c.n}`}>
+                        <b>Mi az az erőnyerő?</b>
+                        <p>Ebben a körben páratlan a csapatok száma, így egy csapatnak nem jut ellenfél. Ő az erőnyerő: meccs nélkül kap egy győzelmet.</p>
+                        <b>Miért ők?</b>
+                        <p>A szabály szerint a tabella utolsó helyén álló csapat kapja, a mérleg, majd a Buchholz alapján. A {p.teams[0]} a kör előtt {recLabel(p.recs[0])} mérleggel állt az utolsó helyen.</p>
+                        <p className="sb-tip-n">A győzelem a mérlegbe beszámít, körkülönbséget nem hoz.</p>
+                      </div>
+                    )}
                     {p.ghost && (p.teams.length
                       ? <ul className="sb-wait">{p.teams.map((t) => <li key={t}><TeamBadge name={t} side={1} size="sm" />{t}</li>)}</ul>
                       : <p className="sb-tbd">Az előző kör után derül ki</p>)}
