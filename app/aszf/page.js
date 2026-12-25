@@ -14,7 +14,7 @@ const S = [
     <p>Kapcsolat: a bajnokság Discord-szerverén (<a href={DISCORD} target="_blank" rel="noreferrer">discord.gg/FYTkSyappx</a>) a szervezőknek küldött üzenetben.</p>
   </>],
   ['lenyeg', '2. A Tippverseny lényege', <>
-    <p>A résztvevők a Mechwart Esport Bajnokság CS2 és League of Legends meccseinek győztesére tippelnek a <b>mechwartesport.xyz</b> oldalon. A jó tippek pontot érnek, a szezon végén a legtöbb pontot gyűjtő résztvevő a <b>Tippkirály</b>.</p>
+    <p>A résztvevők a Mechwart Esport Bajnokság CS2 és League of Legends meccseinek győztesére tippelnek a <b>mechwartesport.hu</b> oldalon. A jó tippek pontot érnek, a szezon végén a legtöbb pontot gyűjtő résztvevő a <b>Tippkirály</b>.</p>
     <p>A részvétel <b>ingyenes</b>, vásárláshoz vagy befizetéshez nem kötött. A Tippverseny ügyességi és szórakoztató játék, nem szerencsejáték: tétet nem kell tenni, pénzt nyerni nem lehet.</p>
   </>],
   ['reszvetel', '3. Ki vehet részt?', <>
@@ -101,7 +101,7 @@ export default function Aszf() {
           {body}
         </section>
       ))}
-      <footer className="footer"><span>Mechwart Esport Bajnokság · <Link href="/">mechwartesport.xyz</Link></span></footer>
+      <footer className="footer"><span>Mechwart Esport Bajnokság · <Link href="/">mechwartesport.hu</Link></span></footer>
     </main>
   );
 }
