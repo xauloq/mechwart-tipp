@@ -131,7 +131,7 @@ export default function Bajnoksag() {
           </div>
           {sw && (
             <div className="bj-kpi">
-              <div><b>{sw.table.length}</b><span>CS2-csapat</span></div>
+              <div><b>{sw.table.filter((t) => !t.dq).length}</b><span>CS2-csapat</span></div>
               <div><b>{played}</b><span>lejátszott meccs</span></div>
               <div><b>{bd.players.length}</b><span>játékos statisztikával</span></div>
             </div>
@@ -161,19 +161,19 @@ export default function Bajnoksag() {
                 <thead><tr><th>#</th><th className="l">Csapat</th><th>Mérleg</th><th title="Az ellenfelek győzelmeinek összege">Buchholz</th><th title="Megnyert és elvesztett körök különbsége">Körkül.</th><th className="l">Forma</th></tr></thead>
                 <tbody>
                   {sw.table.map((t, i) => (
-                    <tr key={t.team}>
-                      <td className="muted">{i + 1}</td>
-                      <td className="l"><span className="tm"><TeamBadge name={t.team} side={1} size="sm" />{t.team}</span></td>
+                    <tr key={t.team} className={t.dq ? 'dq' : undefined}>
+                      <td className="muted">{t.dq ? '–' : i + 1}</td>
+                      <td className="l"><span className="tm"><TeamBadge name={t.team} side={1} size="sm" />{t.team}{t.dq && <small className="dq-tag">kizárva</small>}</span></td>
                       <td className="b">{t.w}–{t.l}</td>
                       <td>{t.bh}</td>
                       <td className={t.rd > 0 ? 'pos' : t.rd < 0 ? 'neg' : ''}>{t.rd > 0 ? '+' : ''}{t.rd}</td>
-                      <td className="l"><span className="frm">{t.form.map((f) => <i key={f.r} className={f.res === 'W' ? 'w' : f.res === 'L' ? 'l' : 'p'} title={`${f.r}. kör: ${f.m.team1} – ${f.m.team2}`}>{f.res === 'W' ? 'GY' : f.res === 'L' ? 'V' : '·'}</i>)}</span></td>
+                      <td className="l"><span className="frm">{t.form.map((f) => <i key={f.r} className={f.res === 'W' ? 'w' : f.res === 'L' ? 'l' : 'p'} title={f.bye ? `${f.r}. kör: erőnyerő` : `${f.r}. kör: ${f.m.team1} – ${f.m.team2}`}>{f.res === 'W' ? 'GY' : f.res === 'L' ? 'V' : '·'}</i>)}</span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="bk-note">Sorrend: győzelmek, vereségek, majd Buchholz és körkülönbség. GY = győzelem, V = vereség, · = még nem játszották.</p>
+            <p className="bk-note">Sorrend: győzelmek, vereségek, majd Buchholz és körkülönbség. GY = győzelem, V = vereség, · = még nem játszották. Az erőnyerő kör győzelemnek számít. A kizárt csapat eredményei megmaradnak az ellenfelei mérlegében, de nem juthat tovább.</p>
           </>
         )}
 

@@ -110,9 +110,10 @@ export function SwissBracket({ br, exits, table, per, onOpen }) {
               <div className="sb-ch"><b>{c.n}. kör</b><span>Bo1{c.ghost ? ' · sorsolás később' : c.complete ? ' · lejátszva' : ''}</span></div>
               <div className="sb-pools">
                 {c.pools.map((p) => (
-                  <section key={p.key} data-node={`s${c.n}:${p.key}`} className={`sb-pool${p.ghost ? ' ghost' : ''}${p.mixed ? ' mixed' : p.w > p.l ? ' up' : p.w < p.l ? ' down' : ''}`}>
-                    <header><b>{recLabel(p.key)}</b><span>{p.mixed ? 'átsorolt' : p.ghost ? (p.teams.length ? `${p.teams.length} csapat` : '') : `${p.matches.length} meccs`}</span></header>
+                  <section key={p.key} data-node={`s${c.n}:${p.key}`} className={`sb-pool${p.ghost ? ' ghost' : ''}${p.bye ? ' bye down' : p.mixed ? ' mixed' : p.w > p.l ? ' up' : p.w < p.l ? ' down' : ''}`}>
+                    <header><b>{p.bye ? 'Erőnyerő' : recLabel(p.key)}</b><span>{p.bye ? `${recLabel(p.recs[0])} · ellenfél nélkül` : p.mixed ? 'átsorolt' : p.ghost ? (p.teams.length ? `${p.teams.length} csapat` : '') : `${p.matches.length} meccs`}</span></header>
                     {p.matches.map((m) => <SMatch key={m.id} m={m} has={per.has(m.id)} onOpen={onOpen} live={live} />)}
+                    {p.bye && <ul className="sb-wait">{p.teams.map((t) => <li key={t}><TeamBadge name={t} side={1} size="sm" />{t}</li>)}</ul>}
                     {p.ghost && (p.teams.length
                       ? <ul className="sb-wait">{p.teams.map((t) => <li key={t}><TeamBadge name={t} side={1} size="sm" />{t}</li>)}</ul>
                       : <p className="sb-tbd">Az előző kör után derül ki</p>)}

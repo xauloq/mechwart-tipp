@@ -1190,3 +1190,9 @@ button.sk-c.free { cursor: pointer; } button.sk-c.free:hover, button.sk-c.free:f
   .bjt .tm { gap: 8px; }
   .bjt .tm .badge.sm { width: 26px; height: 26px; font-size: 10px; }
 }
+
+/* 4. kör: kizárt csapat a tabellán, erőnyerő az ágrajzon */
+.bjt tr.dq td { opacity: .5; }
+.bjt tr.dq .tm { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); }
+.dq-tag { margin-left: 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #ff8a8d; text-decoration: none; display: inline-block; }
+.sb-pool.bye { border-style: dashed; }
